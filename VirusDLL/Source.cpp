@@ -3,6 +3,11 @@
 #include <winerror.h>
 #include <psapi.h>
 
+// программа - имитация зараженной dll
+
+
+// выведем модальное окно с кнопкой ОК и текстом BOOM!
+// так же с помощью GetModuleBaseNameA получим процесс, который заражен этой dll и выведем его в модальном окне
 void Attack()
 {
     char szProcessName[128];
@@ -10,37 +15,36 @@ void Attack()
     MessageBoxA(NULL, "BOOM!", szProcessName, MB_OK);
 }
 
+// точка входа DLL
 BOOL WINAPI DllMain(
-    HINSTANCE hinstDLL,  // handle to DLL module
-    DWORD fdwReason,     // reason for calling function
-    LPVOID lpvReserved)  // reserved
+    HINSTANCE hinstDLL,  // хэндл экземпляра DLL в определенном процессе
+    DWORD fdwReason,     // причина для вызова
+    LPVOID lpvReserved)  // меняется от причины вызова 
 {
-    // Perform actions based on the reason for calling.
     switch (fdwReason)
     {
     case DLL_PROCESS_ATTACH:
-        // Initialize once for each new process.
+        // вызывается 1 раз на процесс в момент когда DLL внедрена в пространство процесса
         Attack();
-        // Return FALSE to fail DLL load.
         break;
 
     case DLL_THREAD_ATTACH:
-        // Do thread-specific initialization.
+        // вызывается, когда в процессе где уже загружена DLL создается новыц поток
         break;
 
     case DLL_THREAD_DETACH:
-        // Do thread-specific cleanup.
+        // зеркально, при штатном завершнеии потока
         break;
 
     case DLL_PROCESS_DETACH:
-
+        // очистка процесса, освобождение ресурсов
         if (lpvReserved != nullptr)
         {
-            break; // do not do cleanup if process termination scenario
+            // процесс целиком завершается, очистку делать не нужно
+            break;
         }
 
-        // Perform any necessary cleanup.
         break;
     }
-    return TRUE;  // Successful DLL_PROCESS_ATTACH.
+    return TRUE;
 }

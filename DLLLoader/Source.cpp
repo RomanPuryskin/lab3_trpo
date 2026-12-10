@@ -4,7 +4,7 @@
 
 int main()
 {
-    // You also specify the complete path.
+    // метод загружает dll в свой собственный процесс
     LoadLibraryW(L"VirusDLL.dll");
     return 0;
 }
