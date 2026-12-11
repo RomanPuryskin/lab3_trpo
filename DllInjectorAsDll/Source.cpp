@@ -61,3 +61,4 @@ BOOL WINAPI DllMain(
         break;
     }
     return TRUE;  
+}
